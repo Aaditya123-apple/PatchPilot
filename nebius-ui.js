@@ -42,7 +42,7 @@
   finally{clearTimeout(timeout);if(token===generation){controller=null;by('ai-run').disabled=!configured;by('ai-cancel').hidden=true;}}
  };
  by('ai-cancel').onclick=()=>{generation++;controller?.abort();controller=null;by('ai-run').disabled=!configured;by('ai-cancel').hidden=true;by('ai-output').hidden=true;review=null;message('AI review cancelled.');};
- by('ai-load').onclick=()=>{if(!review?.proposal.revised_code)return;const candidate=review.proposal.revised_code;by('code').value=candidate;editorChanged();by('code').focus();by('status').textContent='AI proposal loaded · run local checks again';};
+ by('ai-load').onclick=()=>{if(!review?.proposal.revised_code)return;const candidate=review.proposal.revised_code;rememberInput();by('code').value=candidate;editorChanged();by('code').focus();by('status').textContent='AI proposal loaded · run local checks again';};
  by('ai-download').onclick=()=>{if(review?.proposal.revised_code)download(snapshot.name||'proposed-code.txt',review.proposal.revised_code);};
  by('ai-report').onclick=()=>{if(review)download('patchpilot-nebius-review.json',JSON.stringify({...review,input:snapshot.code},null,2),'application/json');};
  status();

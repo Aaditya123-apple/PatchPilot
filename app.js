@@ -9,7 +9,11 @@ const isSecurity=f=>kind(f)==='Security';
 const isCleanup=f=>['Cleanup','Maintainability'].includes(kind(f));
 const motion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
 function el(tag,text='',cls=''){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;}
-function syncRun(){$('run').disabled=!ready||busy||loadingInput;}
+function syncRun(){
+  if (!busy) $('run').textContent = $('history').hidden ? 'Analyse code' : 'Run checks again';
+  $('run').disabled = !ready || busy || loadingInput;
+  document.querySelectorAll('[data-lesson]').forEach(b => b.disabled = $('run').disabled);
+}
 function finish(){busy=false;clearTimeout(timer);$('cancel').hidden=true;$('run').textContent='Analyse code →';$('code').setAttribute('aria-busy','false');syncRun();}
 function fail(message){$('error').textContent=message;$('error').hidden=false;if(!pending)finish();}
 function stopEngine(message){worker?.terminate();ready=false;pending=null;clearTimeout(loadTimer);fail(message);$('retry').hidden=false;$('status').textContent='Engine unavailable · retry when ready';}
@@ -32,7 +36,7 @@ function init(){
     const scanned=pending;pending=null;finish();
     if(scanned.revision!==revision){$('status').textContent='Input changed during analysis · analyse again';return;}
     last={...data.result,input:scanned.code,name:scanned.name,language:scanned.language};
-    render(last);$('status').textContent='Analysis complete';
+    render(last);recordScan(last);syncRun();$('status').textContent='Analysis complete';
   };
   worker.onerror=()=>{if(current===worker)stopEngine('The analysis engine stopped. Your code is still in the editor. Retry to reload it.');};
   worker.onmessageerror=()=>{if(current===worker)stopEngine('The engine could not return its result. Retry the engine and analyse again.');};
@@ -40,7 +44,7 @@ function init(){
 function download(name,content,type='text/plain'){
   const url=URL.createObjectURL(new Blob([content],{type})),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-function invalidate(){document.dispatchEvent(new CustomEvent('patchpilot:inputchanged'));revision++;last=null;$('results').hidden=true;$('error').hidden=true;if(ready&&!busy)$('status').textContent='Input changed · analyse again';}
+function invalidate(){document.dispatchEvent(new CustomEvent('patchpilot:inputchanged'));revision++;last=null;$('results').hidden=true;$('error').hidden=true;syncRun();if(ready&&!busy)$('status').textContent='Input changed · analyse again';}
 function editorChanged(){
   disarmClear();
   const count=$('code').value.split('\n').length,bytes=new TextEncoder().encode($('code').value).length;
@@ -78,7 +82,7 @@ function render(r){
   const errors=r.findings.filter(f=>!isPerformance(f)&&!isSecurity(f)&&!isCleanup(f)),security=r.findings.filter(isSecurity),performance=r.findings.filter(isPerformance);
   $('metrics').replaceChildren();
   for(const [n,label] of [[errors.length,'Errors & reliability'],[security.length,'Security flags'],[performance.length,'Efficiency proposals'],[r.resolved.length,'Resolved in proposed code']]){const box=el('div','','metric');box.append(el('strong',String(n)),el('span',label));$('metrics').append(box);}
-  $('summary').textContent=r.findings.length?`${r.findings.length} findings. ${r.remaining.length} detected in the proposed code.${r.syntax_valid===false?' Fix the syntax first, then analyse again for deeper checks.':''}`:'No findings from these checks. Run your project tests to verify correctness and security.';
+  $('summary').textContent=r.findings.length?`${r.findings.length} finding${r.findings.length === 1 ? '' : 's'}. ${r.remaining.length} detected in the proposed code.${r.syntax_valid===false?' Fix the syntax first, then analyse again for deeper checks.':''}`:'No findings from these checks. Run your project tests to verify correctness and security.';
   $('result-context').textContent=r.name+' · '+({python:'Python',javascript:'JavaScript',typescript:'TypeScript · security only',other:'Text patterns only'}[r.language])+' · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
   $('filter').value='all';$('severity').value='all';$('finding-search').value='';
   $('tab-issues').textContent='Issues · '+(r.findings.length-performance.length);$('tab-performance').textContent='Improve efficiency · '+performance.length;$('tab-patch').textContent='Proposed code'+(r.diff?' · available':'');showIssues();
@@ -100,6 +104,7 @@ const samples={python:{bugs:'def total_price(prices):\n    subtotal = sum([price
 function endInput(){loadingInput=false;$('example').disabled=false;$('example').textContent='Load example';syncRun();}
 function cancelInput(){inputRequest++;endInput();}
 $('example').onclick=async()=>{
+  if (!await allowReplacement()) return;
   const token=++inputRequest,rev=revision,language=$('language').value,sample=$('sample').value;
   loadingInput=true;$('example').disabled=true;$('example').textContent='Loading…';syncRun();
   try{
@@ -127,7 +132,7 @@ $('clear').onclick=()=>{
     return;
   }
   disarmClear();
-  cancelInput();$('code').value='';editorChanged();$('code').focus();};
+  cancelInput();savedInput=null;previousScan=null;$('revert').hidden=true;$('history').hidden=true;$('code').value='';editorChanged();$('code').focus();};
 $('code').oninput=()=>{cancelInput();editorChanged();};$('code').onscroll=()=>{$('gutter').scrollTop=$('code').scrollTop;};
 $('code').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('run').click();}};
 $('upload').onclick=()=>$('file').click();
@@ -155,7 +160,7 @@ for(const name of ['issues','performance','patch']){
 }
 $('report').onclick=()=>{if(last)download('patchpilot-report.json',JSON.stringify(last,null,2),'application/json');};
 $('download-patch').onclick=()=>{if(last?.diff)download('patchpilot.patch',last.diff);};$('download-code').onclick=()=>{if(last?.diff)download(last.name,last.patched);};
-$('apply-proposal').onclick=()=>{if(!last?.diff)return;const code=last.patched;cancelInput();$('code').value=code;editorChanged();$('status').textContent='Proposal loaded · analyse it again';$('code').focus();};
+$('apply-proposal').onclick=()=>{if(!last?.diff)return;const code=last.patched;rememberInput();cancelInput();$('code').value=code;editorChanged();$('status').textContent='Proposal loaded · analyse it again';$('code').focus();};
 coverage();editorChanged();init();
 
 async function validateAIProposal(code,language,name){
