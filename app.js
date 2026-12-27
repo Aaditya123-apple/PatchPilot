@@ -193,6 +193,7 @@ async function validateAIProposal(code,language,name){
   document.querySelector('a[href="#guide"]').addEventListener('click', () => { guide.open = true; });
   if (location.hash === '#guide') guide.open = true;
   guide.addEventListener('toggle', schedule);
+  new ResizeObserver(schedule).observe(document.body);
   const tour = $('tour');
   const motion = matchMedia('(prefers-reduced-motion:no-preference) and (min-height:570px)');
   const steps = ['Read the function', 'Missing parenthesis', 'Scan the return line',
@@ -213,7 +214,7 @@ async function validateAIProposal(code,language,name){
     const lift = Math.max(0, Math.min(48, (top - 100) / 8));
     tour.style.setProperty('--lift', lift + 'px');
     tour.style.setProperty('--tilt', lift * .14 + 'deg');
-    if (step === 2) tour.style.setProperty('--scan', (progress * 5 - 2) * 100 + '%');
+    if (step === 2) tour.style.setProperty('--sweep', progress * 5 - 2);
   }
   function schedule() {
     if (!queued) requestAnimationFrame(draw);

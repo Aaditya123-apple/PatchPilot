@@ -268,3 +268,49 @@ footer .coverage-details>:not(summary){margin:12px 20px 20px}
   .dock nav{padding-right:8px}
   .source-pane.expanded .editor-shell{height:65dvh}
 }
+
+
+/* Circuit pulses follow the edges of the compact glass header. */
+.traces{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;stroke:var(--orange);stroke-width:1.6}
+.traces path{vector-effect:non-scaling-stroke}
+.traces g{stroke:var(--purple)}
+.traces>use:first-of-type,.traces g use:first-child{opacity:.32}
+.traces>use+use,.traces g use+use{stroke-dasharray:9 91;stroke-linecap:round;filter:drop-shadow(0 0 4px currentColor)}
+@media(max-width:740px){
+  .traces{mask-image:linear-gradient(90deg,black,transparent 15% 85%,black)}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes pulse-route{from{stroke-dashoffset:9}to{stroke-dashoffset:-91}}
+  .traces>use+use,.traces g use+use{animation:pulse-route 2.2s ease-in-out 2 both}
+  .traces g use+use{animation-delay:.35s}
+  .welcome h1{animation:rise .48s .08s backwards}
+  .welcome p{animation:rise .48s .18s backwards}
+  #desk{animation:desk-in .55s ease-out}
+  @keyframes desk-in{from{box-shadow:0 0 0 transparent;border-color:#ffffff0d}}
+  :is(#optional,#guide,.coverage-details)>summary{transition:background .22s, color .22s;border-radius:inherit}
+  :is(#optional,#guide,.coverage-details)>summary small{transition:translate .25s}
+  @media(min-width:741px){#optional summary small,#guide summary small{display:inline-block}}
+  @media(hover:hover){
+    :is(#optional,#guide,.coverage-details)>summary:hover{background:#ffffff0d;color:var(--purple)}
+    :is(#optional,#guide)>summary:hover small{translate:5px 0}
+  }
+  #guide[open] .window,#optional[open] .ai-panel,.coverage-details[open] .coverage-grid{animation:rise .35s ease-out}
+  @supports(animation-timeline:view()){
+    @keyframes drift{to{translate:0 -28px;opacity:.18}}
+    .welcome .traces{animation:drift linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+    @keyframes arrive{from{opacity:.42;translate:0 20px}to{opacity:1;translate:0 0}}
+    :is(#optional,#guide,.coverage-details):not([open]):not(:focus-within)>summary{
+      animation:arrive linear both;animation-timeline:view();animation-range:entry 0% entry 85%
+    }
+    #guide:not([open]):not(:focus-within)>summary{animation-range:entry 10% entry 95%}
+    .coverage-details:not([open]):not(:focus-within)>summary{animation-range:entry 20% entry 100%}
+  }
+}
+@media(prefers-reduced-motion:no-preference) and (min-height:570px){
+  [data-step="2"] .line:after{width:100%;transform-origin:left;transform:scaleX(var(--sweep,0))}
+  .change code{transition:translate .35s ease-out,opacity .3s}
+  [data-step="2"] .change code:first-child{translate:-14px 0}
+  [data-step="2"] .change code:last-child{translate:14px 0}
+  [data-step="4"] .change code:first-child{opacity:.72}
+  [data-step="4"] .change code:last-child{text-shadow:0 0 15px #9aeac944}
+}
