@@ -189,6 +189,10 @@ async function validateAIProposal(code,language,name){
     });
   }
   if (document.body.classList.contains('embedded')) return;
+  const guide = $('guide');
+  document.querySelector('a[href="#guide"]').addEventListener('click', () => { guide.open = true; });
+  if (location.hash === '#guide') guide.open = true;
+  guide.addEventListener('toggle', schedule);
   const tour = $('tour');
   const motion = matchMedia('(prefers-reduced-motion:no-preference) and (min-height:570px)');
   const steps = ['Read the function', 'Missing parenthesis', 'Scan the return line',
@@ -196,6 +200,7 @@ async function validateAIProposal(code,language,name){
   let queued = false;
   function draw() {
     queued = false;
+    if (!guide.open) return;
     const { top, height } = tour.getBoundingClientRect();
     const progress = motion.matches ? Math.max(0, Math.min(1, (100 - top) / (height - innerHeight))) : 1;
     if (top > innerHeight || top + height < 0) return;
@@ -255,4 +260,21 @@ async function validateAIProposal(code,language,name){
     pane.style.setProperty('--gutter-width', count >= 1000 ? '72px' : '');
     updatePosition();
   }).observe($('lines'), {childList:true});
+})();
+
+
+(() => {
+  const samples = document.querySelector('.samples');
+  document.addEventListener('click', event => {
+    if (!samples.contains(event.target) || event.target.closest('#example')) samples.open = false;
+  });
+  samples.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      samples.open = false;
+      samples.querySelector('summary').focus();
+    }
+  });
+  samples.addEventListener('focusout', event => {
+    if (event.relatedTarget && !samples.contains(event.relatedTarget)) samples.open = false;
+  });
 })();

@@ -81,28 +81,7 @@ footer{border-top:1px solid var(--line);margin:auto}
 #tour{height:auto}.stage{position:static}.down{display:none}
 }
 
-.traces{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;stroke:var(--orange);stroke-width:1.3}
-.traces g{stroke:var(--purple)}
-.traces>use:first-of-type,.traces g use:first-child{opacity:.18}
-.traces>use+use,.traces g use+use{stroke-dasharray:6 94;stroke-linecap:round;filter:drop-shadow(0 0 5px currentColor)}
-@media(prefers-reduced-motion:no-preference){
-  html{scroll-behavior:smooth}
-  @keyframes pulse-route{to{stroke-dashoffset:-100}}
-  .traces>use+use,.traces g use+use{animation:pulse-route 4s ease-in-out both}
-  .traces g use+use{animation-delay:.45s}
-  #features article{transition:translate .3s,border-color .3s}
-  @media(hover:hover){#features article:hover{translate:0 -5px;border-color:var(--purple)}}
-  @supports(animation-timeline:view()){
-    @keyframes arrive{from{opacity:.25;transform:translateY(30px) scale(.98)}to{opacity:1;transform:none}}
-    #features article,.closing h2,.closing a{
-      animation:arrive linear both;animation-timeline:view();animation-range:entry 0% entry 80%
-    }
-    #features article:nth-child(2){animation-range:entry 10% entry 90%}
-    #features article:nth-child(3){animation-range:entry 20% entry 100%}
-    @keyframes drift{to{transform:translateY(-42px);opacity:.2}}
-    .traces{animation:drift linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
-  }
-}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media(prefers-reduced-motion:no-preference) and (min-height:570px){
   .window{position:relative;transform:perspective(1100px) rotateX(calc(var(--tilt,0deg)));transition:border-color .3s,box-shadow .3s}
   .window:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,var(--orange),var(--purple));transform-origin:left;transform:scaleX(var(--progress,0))}
@@ -170,3 +149,122 @@ footer{border-top:1px solid var(--line);margin:auto}
 }
 
 .source-tools #clear{min-width:76px}
+
+
+/* Glass surrounds sit above the light field. Keep the source opaque. */
+body{isolation:isolate;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.aura{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 90% 12%,#59398588,transparent 52%),radial-gradient(ellipse at 2% 44%,#803e3080,transparent 50%),#14111b}
+.aura svg{width:100%;height:100%}
+main{max-width:1080px;padding-top:0}
+.dock,#desk,#optional,#guide,footer .coverage-details{
+  background:linear-gradient(125deg,#ffffff15,transparent 42%,#d6adff0b),#241d30db;
+  border:1px solid #ffffff2b;border-top-color:#ffffff50;
+  box-shadow:inset 0 1px 1px #ffffff12,inset 0 -1px 2px #fff1,0 18px 55px #09040e33;
+  border-radius:24px
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .dock,#desk,#optional:not([open]),#guide:not([open]),footer .coverage-details{
+    background:linear-gradient(130deg,#ffffff14,transparent 42%,#e4c6ff0b),#211a2bb8;
+    -webkit-backdrop-filter:blur(26px) saturate(140%);backdrop-filter:blur(26px) saturate(140%)
+  }
+}
+header.dock{border-radius:40px;max-width:1020px;padding:7px 9px 7px 20px}
+.dock .brand{display:flex;align-items:center;letter-spacing:-.045em;font-size:21px}
+.brand svg{margin-right:9px}
+.dock nav a:not(.launch){display:inline-block;font-size:13px}
+.dock nav a:hover{color:white;text-decoration:underline;text-underline-offset:4px}
+.dock .launch,#desk #upload,.samples summary{background:linear-gradient(#ffffff1f,#ffffff09);border:1px solid #ffffff2c;box-shadow:inset 0 1px #ffffff1c;color:var(--text);border-radius:24px;padding:0 18px;height:40px;display:inline-flex;align-items:center;font-size:14px;font-weight:600;white-space:nowrap}
+.welcome{padding:clamp(22px,4.2vh,54px) 0 26px}
+.welcome:before{display:none}
+.welcome h1{font-size:clamp(34px,5.2vw,64px);margin:0 0 10px;letter-spacing:-.058em}
+.welcome p{font-size:clamp(15px,1.5vw,18px);color:#e2d8ed}
+#desk{padding:clamp(14px,2vw,24px);margin:0}
+#desk .section-head{padding:0;border:0}
+#desk .section-head h2{font-size:18px;margin:0}
+#desk #status{color:#dfcaff;font-size:12px}
+.file-row{display:flex;align-items:flex-end;gap:10px;margin:12px 0 16px;position:relative}
+#desk .controls{margin:0;flex:1;min-width:0;align-items:flex-end}
+#desk .controls label{font-size:12px;color:#ded5eb}
+#desk .controls :is(#name,#language){background:#160f20a8;border:1px solid #ffffff25;border-radius:12px;height:40px;margin:4px 0 0}
+select option{background:var(--panel)}
+.samples summary{cursor:pointer}
+.samples summary::-webkit-details-marker{display:none}
+.samples summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 0 0 10px}
+.samples[open] summary:after{transform:rotate(225deg);margin-top:3px}
+#desk .example-row{position:absolute;right:0;top:100%;z-index:3;background:#30263dfc;box-shadow:0 18px 40px #08041088;padding:14px;border-radius:16px;border:1px solid #ffffff38;margin:6px 0;max-width:100%}
+.samples summary:hover,#desk #upload:hover,.samples[open] summary{background:#ffffff24}
+.source-pane{box-shadow:0 1px #ffffff1f,0 8px 30px #110a1638;border-color:#fff3}
+.source-tools,.source-pane .editor-meta{background:linear-gradient(100deg,#282233,#1c1825)}
+.source-pane .editor-shell{height:clamp(220px,32vh,390px)}
+.source-pane .editor-meta{color:#c8bdd7}
+#desk .actions{margin-top:16px;animation:none}
+#desk #run{border-radius:30px;color:#271408;background:linear-gradient(145deg,#ffbd94,#ff9a62 65%);box-shadow:inset 0 1px 2px #fff9,0 4px 18px #ff9a6226}
+#desk #run:enabled:hover{transform:translateY(-2px);box-shadow:inset 0 1px 2px #fff9,0 7px 22px #ff9a6240}
+#coverage{color:#d3c9de}
+#optional,#guide,footer .coverage-details{margin:14px 0 0;padding:0;border-radius:18px}
+footer{border:0;padding:0 0 30px;max-width:none;font-size:13px}
+:is(#optional,#guide,.coverage-details)>summary{cursor:pointer;padding:16px 20px;font-size:15px;color:var(--text);font-weight:600}
+summary small{font-weight:400;color:#cec1df;margin-left:10px}
+#optional .ai-panel{margin:0;border:0;background:transparent}
+#guide[open]{background:#211b2bee}
+#tour{margin:0 12px}
+footer .coverage-details>:not(summary){margin:12px 20px 20px}
+.embedded #guide{display:none}
+@media(max-width:740px){
+  .file-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #desk .controls{display:contents}
+  #desk .controls label{width:100%}
+  .samples summary,#desk #upload{width:100%;justify-content:center;padding:0 8px}
+  #desk .example-row{width:100%}
+  #desk .run-actions{margin:0;width:100%}
+  #desk #run{width:100%}
+  .dock nav{gap:12px}
+  .dock .launch{display:none}
+  .welcome h1 span{display:inline}
+  .welcome p{max-width:350px}
+  .welcome{padding:24px 0}
+  .aura svg{width:150%;margin-left:-25%}
+  summary small{display:block;margin-left:20px}
+  #desk .section-head{gap:3px}
+  #desk #status{width:100%}
+}
+@media(max-width:460px){
+  main{padding-inline:10px}
+  .dock .brand{font-size:18px}
+  .welcome h1 span{display:block}
+  .welcome h1{font-size:42px}
+  .welcome p{font-size:14px;max-width:290px}
+  .source-tools button{font-size:12px}
+  .source-title{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes silk-in{from{opacity:.25;transform:translateY(42px) scale(1.08)}}
+  .aura svg{animation:silk-in 1.6s ease-out}
+  .samples[open] .example-row{animation:rise .2s ease-out}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .dock,#desk,#optional,#guide,footer .coverage-details{background:var(--panel)!important;backdrop-filter:none}
+}
+
+@media(max-height:820px) and (min-width:741px){
+  .welcome{padding:20px 0}
+  .welcome h1{font-size:48px;margin-bottom:6px}
+  #desk{padding:18px}
+  .source-pane .editor-shell{height:clamp(220px,30vh,250px)}
+}
+@media(max-width:740px){
+  .welcome{padding:18px 0}
+  .welcome h1{font-size:clamp(28px,8vw,38px);margin:0 0 6px}
+  .welcome h1 span{display:inline}
+  .welcome p{font-size:14px;line-height:1.4}
+  #desk .section-head h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .file-row{margin:8px 0 12px}
+  .source-pane .editor-shell{height:clamp(200px,26svh,270px)}
+  .source-pane #code{min-height:0}
+  #desk .actions{flex-direction:column-reverse;gap:10px;margin-top:12px}
+  #coverage{font-size:12px}
+  .empty-hint strong{font-size:16px}
+  .empty-hint{font-size:12px}
+  .dock nav{padding-right:8px}
+  .source-pane.expanded .editor-shell{height:65dvh}
+}
