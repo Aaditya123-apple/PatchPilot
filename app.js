@@ -149,3 +149,50 @@ async function validateAIProposal(code,language,name){
   current.addEventListener('message',listener);current.postMessage({operation:'validate',id,code,language,name});
  });
 }
+
+
+// Presentation only. The walkthrough never reads the editor or requests a review.
+(() => {
+  for (const button of document.querySelectorAll('[data-copy]')) {
+    const label = button.textContent;
+    let reset;
+    button.addEventListener('click', async () => {
+      const source = $(button.dataset.copy);
+      const text = source.value ?? source.textContent;
+      try {
+        if (text) await navigator.clipboard.writeText(text);
+        button.textContent = text ? 'Copied' : 'No code';
+      } catch {
+        button.textContent = 'Copy unavailable';
+      }
+      clearTimeout(reset);
+      reset = setTimeout(() => { button.textContent = label; }, 1800);
+    });
+  }
+  if (document.body.classList.contains('embedded')) return;
+  const tour = $('tour');
+  const motion = matchMedia('(prefers-reduced-motion:no-preference) and (min-height:570px)');
+  const steps = ['Read the function', 'Missing parenthesis', 'Scan the return line',
+    'Compare the edit', 'Syntax issue resolved'];
+  let queued = false;
+  function draw() {
+    queued = false;
+    const { top, height } = tour.getBoundingClientRect();
+    const progress = motion.matches ? Math.max(0, Math.min(1, (100 - top) / (height - innerHeight))) : 1;
+    const step = Math.min(4, Math.floor(progress * 5));
+    if (Number(tour.dataset.step) !== step) {
+      tour.dataset.step = String(step);
+      $('phase').textContent = '0' + (step + 1) + ' / 05 · ' + steps[step];
+    }
+    tour.style.setProperty('--lift', Math.max(0, Math.min(32, (top - 100) / 10)) + 'px');
+    if (step === 2) tour.style.setProperty('--scan', (progress * 5 - 2) * 100 + '%');
+  }
+  function schedule() {
+    if (!queued) requestAnimationFrame(draw);
+    queued = true;
+  }
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  motion.addEventListener('change', schedule);
+  draw();
+})();

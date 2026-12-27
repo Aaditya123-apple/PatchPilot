@@ -15,6 +15,7 @@
   if(!data.findings.length)by('ai-findings').append(make('p','The model reported no findings. This is not proof of correctness.'));
   by('ai-trace').replaceChildren();for(const step of data.trace){const p=make('p',step.stage+' · '+step.requested_model+' · '+step.latency_ms+' ms · '+(step.prompt_tokens??'unreported')+' input / '+(step.completion_tokens??'unreported')+' output tokens');by('ai-trace').append(p);}
   by('ai-changes').replaceChildren();bulletList(by('ai-changes'),data.proposal.changes);by('ai-tests').replaceChildren();bulletList(by('ai-tests'),data.proposal.tests);by('ai-risks').replaceChildren();bulletList(by('ai-risks'),data.proposal.risks);
+  by('original').textContent=snapshot.code;
   by('ai-code').textContent=data.proposal.revised_code||'No complete revision was proposed. Review the findings and the intended behaviour before editing.';
   by('ai-code-actions').hidden=!data.proposal.revised_code;by('ai-load').disabled=true;
   if(data.proposal.revised_code){
