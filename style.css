@@ -314,3 +314,17 @@ footer .coverage-details>:not(summary){margin:12px 20px 20px}
   [data-step="4"] .change code:first-child{opacity:.72}
   [data-step="4"] .change code:last-child{text-shadow:0 0 15px #9aeac944}
 }
+
+#tour .caption{margin:12px auto;max-width:640px;line-height:1.65}
+#tour .caption strong{color:var(--text)}
+#tour .caption code{color:var(--purple)}
+@media(max-width:400px){
+  #tour .snippet{font-size:11px}
+  #tour .snippet i{margin-right:3%}
+  #tour .bar{padding:12px 4%;letter-spacing:0}
+  #tour .change{font-size:11px}
+}
+@media(max-height:690px){
+  #tour .snippet{padding:12px 0}
+  #tour .caption{margin:4px auto;line-height:1.4}
+}
