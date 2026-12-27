@@ -5,21 +5,39 @@
   const repeat = $('repeat-film');
   let attempt = 0;
   const music = film.querySelector('audio'), sound = $('sound');
+  let muted = false, blocked = false;
   function silence() {
+    blocked = false;
     music.pause();
-    sound.textContent = 'Play with sound';
+    sound.textContent = 'Unmute';
   }
-  sound.onclick = async () => {
-    if (!music.paused) return silence();
+  async function startMusic() {
+    if (film.hidden || muted || video.ended || !music.paused) return;
     const token = attempt;
+    blocked = false;
     music.currentTime = video.currentTime;
     try {
       await music.play();
       if (attempt === token && !music.paused) sound.textContent = 'Mute';
-    } catch {
-      if (attempt === token && music.error) sound.textContent = 'Audio unavailable';
+    } catch (error) {
+      if (attempt !== token || muted) return;
+      blocked = error.name === 'NotAllowedError';
+      sound.textContent = music.error ? 'Audio unavailable' : 'Unmute';
     }
+  }
+  sound.onclick = () => {
+    muted = !music.paused;
+    if (muted) silence();
+    else startMusic();
   };
+  function resume(e) {
+    if (!blocked || !e.isTrusted || e.target.closest?.('button') || e.key === 'Escape') return;
+    startMusic();
+  }
+  film.addEventListener('click', resume);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Escape' && blocked && e.isTrusted) startMusic();
+  });
   function frame(token) {
     if (token !== attempt) return;
     const t = video.currentTime;
@@ -53,6 +71,7 @@
     video.currentTime = 0;
     try {
       await video.play();
+      if (token === attempt) startMusic();
       if (token === attempt) {
         try { localStorage.setItem('pp.seen','1'); } catch {}
       }
