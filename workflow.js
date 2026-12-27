@@ -41,6 +41,7 @@
   function frame(token) {
     if (token !== attempt) return;
     const t = video.currentTime;
+    if (reduce.matches) film.dataset.scene = t < 2 ? 1 : t < 5 ? 2 : t < 8 ? 3 : 4;
     if (!music.paused && Math.abs(music.currentTime-t) > .18) music.currentTime = t;
     film.style.setProperty('--time', -t+'s');
     film.style.setProperty('--elapsed', t/10);

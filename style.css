@@ -428,6 +428,10 @@ main .welcome h1 span{display:block}
   .frames .shot{font-size:6vw}
 }
 @media(prefers-reduced-motion:reduce){
-  #film video{object-fit:contain;filter:none;opacity:1;transform:none}
-  #film .rails,#film .frames{display:none}
+  #film video,#film .rails{opacity:0}
+  #film .shot span{background:none}
+  #film[data-scene="1"] .frames>:nth-child(1),
+  #film[data-scene="2"] .frames>:nth-child(2),
+  #film[data-scene="3"] .frames>:nth-child(3),
+  #film[data-scene="4"] .frames>:nth-child(4){opacity:1}
 }
