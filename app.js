@@ -200,17 +200,20 @@ async function validateAIProposal(code,language,name){
   guide.addEventListener('toggle', schedule);
   new ResizeObserver(schedule).observe(document.body);
   const tour = $('tour');
-  const motion = matchMedia('(prefers-reduced-motion:no-preference) and (min-height:570px)');
+  const motion = matchMedia('(prefers-reduced-motion:no-preference) and (min-height:621px)');
   const steps = ['Read the function', 'Missing parenthesis', 'Scan the return line',
     'Compare the edit', 'Syntax issue resolved'];
   let queued = false;
   function draw() {
     queued = false;
-    if (!guide.open) return;
+    const hero = document.querySelector('.welcome');
+    hero.style.setProperty('--travel', Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / innerHeight)));
     const { top, height } = tour.getBoundingClientRect();
     const progress = motion.matches ? Math.max(0, Math.min(1, (100 - top) / (height - innerHeight))) : 1;
     if (top > innerHeight || top + height < 0) return;
     tour.style.setProperty('--progress', progress);
+    tour.style.setProperty('--entry', motion.matches ? Math.min(1,Math.max(0,1-(top-100)/innerHeight)) : 1);
+    tour.style.setProperty('--split', motion.matches ? Math.min(1,Math.max(0,(progress-.58)*4)) : 1);
     const step = Math.min(4, Math.floor(progress * 5));
     if (Number(tour.dataset.step) !== step) {
       tour.dataset.step = String(step);

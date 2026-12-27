@@ -8,7 +8,8 @@ function localQuota(){const rows=new Map();return {prepare(sql){return {bind(...
 const root=fileURLToPath(new URL('../',import.meta.url));
 const allowed=new Set((await readdir(root)).filter(name=>!name.startsWith('.')&&/\.(html|css|js|mjs|py|json|whl|zip|wasm|svg)$/.test(name)&&!['package.json','source-files.json','patchpilot-source.zip'].includes(name)));
 allowed.add('intro.webm');
-const mime={'.webm':'video/webm','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.wasm':'application/wasm','.py':'text/plain; charset=utf-8'};
+allowed.add('intro.wav');
+const mime={'.wav':'audio/wav','.webm':'video/webm','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.wasm':'application/wasm','.py':'text/plain; charset=utf-8'};
 const DB=localQuota();const port=Number(process.env.PORT||3000);
 http.createServer(async(req,res)=>{
  try{

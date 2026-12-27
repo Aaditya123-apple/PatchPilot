@@ -4,17 +4,50 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const repeat = $('repeat-film');
   let attempt = 0;
+  const music = film.querySelector('audio'), sound = $('sound');
+  function silence() {
+    music.pause();
+    sound.textContent = 'Play with sound';
+  }
+  sound.onclick = async () => {
+    if (!music.paused) return silence();
+    const token = attempt;
+    music.currentTime = video.currentTime;
+    try {
+      await music.play();
+      if (attempt === token && !music.paused) sound.textContent = 'Mute';
+    } catch {
+      if (attempt === token && music.error) sound.textContent = 'Audio unavailable';
+    }
+  };
+  function frame(token) {
+    if (token !== attempt) return;
+    const t = video.currentTime;
+    if (!music.paused && Math.abs(music.currentTime-t) > .18) music.currentTime = t;
+    film.style.setProperty('--time', -t+'s');
+    film.style.setProperty('--elapsed', t/10);
+    requestAnimationFrame(() => frame(token));
+  }
+  window.addEventListener('pagehide', stop);
+  film.addEventListener('keydown', e => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      (document.activeElement === sound ? $('skip') : sound).focus();
+    }
+  });
   function stop() {
     attempt++;
+    silence();
     video.pause();
     film.hidden = true;
-    if (document.activeElement === $('skip')) $('replay').focus({preventScroll:true});
+    if (film.contains(document.activeElement)) $('replay').focus({preventScroll:true});
   }
   async function play() {
     const token = ++attempt;
     $('film-note').textContent = '';
     film.hidden = false;
-    if (document.activeElement === $('replay')) $('skip').focus({preventScroll:true});
+    $('skip').focus({preventScroll:true});
+    frame(token);
     video.muted = true;
     if (!video.src || video.error) video.src = 'intro.webm';
     video.currentTime = 0;
