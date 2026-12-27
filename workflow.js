@@ -5,7 +5,22 @@
   const repeat = $('repeat-film');
   let attempt = 0;
   const music = film.querySelector('audio'), sound = $('sound');
-  let muted = false, blocked = false;
+  let muted = false, blocked = false, track;
+  // Static hosts may ignore byte ranges. A local blob keeps seeking reliable.
+  function prepareMusic(token) {
+    track ??= fetch(music.src).then(response => {
+      if (!response.ok) throw new Error('Audio unavailable');
+      return response.blob();
+    }).then(blob => {
+      music.src = URL.createObjectURL(blob);
+    });
+    track.then(() => {
+      if (token === attempt) startMusic();
+    }).catch(() => {
+      track = null;
+      if (token === attempt) sound.textContent = 'Audio unavailable';
+    });
+  }
   function silence() {
     blocked = false;
     music.pause();
@@ -42,7 +57,7 @@
     if (token !== attempt) return;
     const t = video.currentTime;
     if (reduce.matches) film.dataset.scene = t < 2 ? 1 : t < 5 ? 2 : t < 8 ? 3 : 4;
-    if (!music.paused && Math.abs(music.currentTime-t) > .18) music.currentTime = t;
+    if (!music.paused && !music.seeking && music.readyState >= 2 && Math.abs(music.currentTime-t) > .18) music.currentTime = t;
     film.style.setProperty('--time', -t+'s');
     film.style.setProperty('--elapsed', t/10);
     requestAnimationFrame(() => frame(token));
@@ -72,7 +87,7 @@
     video.currentTime = 0;
     try {
       await video.play();
-      if (token === attempt) startMusic();
+      if (token === attempt) prepareMusic(token);
       if (token === attempt) {
         try { localStorage.setItem('pp.seen','1'); } catch {}
       }
