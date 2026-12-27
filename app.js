@@ -179,12 +179,16 @@ async function validateAIProposal(code,language,name){
     queued = false;
     const { top, height } = tour.getBoundingClientRect();
     const progress = motion.matches ? Math.max(0, Math.min(1, (100 - top) / (height - innerHeight))) : 1;
+    if (top > innerHeight || top + height < 0) return;
+    tour.style.setProperty('--progress', progress);
     const step = Math.min(4, Math.floor(progress * 5));
     if (Number(tour.dataset.step) !== step) {
       tour.dataset.step = String(step);
       $('phase').textContent = '0' + (step + 1) + ' / 05 · ' + steps[step];
     }
-    tour.style.setProperty('--lift', Math.max(0, Math.min(32, (top - 100) / 10)) + 'px');
+    const lift = Math.max(0, Math.min(48, (top - 100) / 8));
+    tour.style.setProperty('--lift', lift + 'px');
+    tour.style.setProperty('--tilt', lift * .14 + 'deg');
     if (step === 2) tour.style.setProperty('--scan', (progress * 5 - 2) * 100 + '%');
   }
   function schedule() {
