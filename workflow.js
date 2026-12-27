@@ -160,3 +160,9 @@ function recordScan(result) {
   }
 }
 syncRun();
+
+
+// The production iframe disallows form submissions, including dialog forms.
+for (const button of document.querySelectorAll('#replace-dialog button')) {
+  button.onclick = () => $('replace-dialog').close(button.value);
+}
