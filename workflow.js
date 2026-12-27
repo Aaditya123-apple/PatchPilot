@@ -58,7 +58,7 @@
     const t = video.currentTime;
     if (reduce.matches) film.dataset.scene = t < 2 ? 1 : t < 5 ? 2 : t < 8 ? 3 : 4;
     if (!music.paused && !music.seeking && music.readyState >= 2 && Math.abs(music.currentTime-t) > .18) music.currentTime = t;
-    film.style.opacity = reduce.matches ? '1' : String(Math.min(1, Math.max(0, (10-t)/.55)));
+    film.style.setProperty('--time', -t+'s');
     film.style.setProperty('--elapsed', t/10);
     requestAnimationFrame(() => frame(token));
   }
@@ -79,12 +79,11 @@
   async function play() {
     const token = ++attempt;
     $('film-note').textContent = '';
-    film.style.opacity = '1';
     film.hidden = false;
     $('skip').focus({preventScroll:true});
     frame(token);
     video.muted = true;
-    if (!video.src || video.error) video.src = 'intro.webm?v=18';
+    if (!video.src || video.error) video.src = 'intro.webm';
     video.currentTime = 0;
     try {
       await video.play();
