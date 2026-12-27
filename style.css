@@ -112,3 +112,61 @@ footer{border-top:1px solid var(--line);margin:auto}
   @keyframes settle{from{opacity:0;transform:translateY(5px)}}
   [data-step="3"] .change code+code,[data-step="4"] #phase{animation:settle .32s ease-out both}
 }
+
+
+/* Source editor */
+#desk{background:radial-gradient(ellipse at top left,#38274788,transparent 55%),var(--panel);padding:clamp(14px,3vw,32px)}
+#desk .section-head{border-bottom:1px solid var(--line);padding-bottom:18px}
+#desk .section-head h2{font-size:22px;letter-spacing:-.035em}
+#desk .controls,#desk .example-row{display:flex;gap:10px;align-items:end;margin:18px 0}
+#desk .controls label{flex:1;min-width:0}
+#desk :is(input:not([type=file]),select){width:100%;max-width:none;background:var(--code);border-radius:10px;height:42px;font-size:14px;padding:0 12px}
+#desk #name{font-family:Consolas,monospace}
+#desk .example-row{align-items:center}
+#desk .example-row label{width:auto}
+#desk #sample{width:auto;height:36px;font-size:13px}
+#desk #example{color:var(--purple);height:36px;font-size:13px;background:#c7a4ff0d}
+#desk #upload{height:42px}
+.source-pane{background:var(--code);border:1px solid #55446b;border-radius:16px;box-shadow:0 12px 30px #100e1633;transition:border-color .2s,box-shadow .2s}
+.source-pane:focus-within{border-color:var(--purple);box-shadow:0 0 0 4px #c7a4ff14}
+.source-tools,.source-pane .editor-meta{background:#1b1625;display:flex;align-items:center;padding:9px 14px;gap:6px}
+.source-tools{border-radius:16px 16px 0 0;border-bottom:1px solid var(--line)}
+.source-title{margin-right:auto;font-weight:600;font-size:13px}
+.source-title b{font:700 15px Consolas,monospace;color:var(--orange);margin-right:7px}
+.source-tools button{background:transparent;border-color:transparent;color:var(--muted);padding:7px 10px;font-size:12px}
+.source-tools button:hover,#desk #example:hover{background:#c7a4ff19;color:var(--text)}
+.source-tools #clear:hover{color:#ffbdc9}
+#size-toggle[aria-expanded=true]{color:var(--orange)}
+.source-pane .editor-shell{position:relative;border:none;border-radius:0;box-shadow:none;height:clamp(275px,38vh,420px);grid-template-columns:var(--gutter-width,52px) minmax(0,1fr)}
+.source-pane.expanded .editor-shell{height:max(470px,68dvh)}
+.source-pane #gutter{background:#16121e;color:#a192b5;padding-right:12px}
+.source-pane #code{resize:none;min-height:0;font-size:14px;line-height:23px;outline:none;scrollbar-color:#514261 transparent}
+.source-pane #code:focus{background:linear-gradient(#c7a4ff0c,#c7a4ff0c) 0 var(--row,17px)/100% 23px no-repeat local}
+#code::placeholder{color:#a699b9}
+#code:not(:focus)::placeholder{color:transparent}
+.empty-hint{position:absolute;inset:0 0 0 52px;pointer-events:none;display:grid;place-content:center;text-align:center;justify-items:center;gap:6px;color:var(--muted);font-size:13px;padding:14px;background:radial-gradient(ellipse at center,#c7a4ff0c,transparent 65%)}
+.empty-hint strong{color:var(--text);font-size:18px;letter-spacing:-.025em;margin-top:8px}
+#code:focus+.empty-hint,#code:not(:placeholder-shown)+.empty-hint{display:none}
+.source-pane .editor-meta{margin:0;border-top:1px solid var(--line);border-radius:0 0 16px 16px;font:12px/1.6 Consolas,monospace;color:var(--muted);flex-wrap:wrap}
+#position{color:var(--purple);margin-right:auto;margin-left:12px}
+#desk .actions{justify-content:space-between;margin-top:18px;align-items:center}
+#coverage{flex:1;min-width:min(100%,260px);font-size:13px;margin:0}
+#desk #run{padding:14px 24px;border-radius:12px;font-size:15px}
+@media(max-width:700px){
+  #desk .controls label{flex-basis:100%}
+  #desk #upload,#desk #run{width:100%}
+  #desk .example-row label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .source-pane .editor-meta>span:last-child,.source-title{display:none}
+  #desk #sample{flex:1;min-width:0}
+  #desk #example,#desk #sample{font-size:12px;padding:0 7px;height:42px}
+  .source-tools{padding:4px;justify-content:space-around;flex-wrap:wrap}
+  .source-tools button{min-height:40px;padding:6px}
+  .source-pane .editor-shell{grid-template-columns:var(--gutter-width,36px) minmax(0,1fr)}
+  .source-pane #gutter{padding-right:5px}
+  .source-pane #code,#desk :is(#name,#language){font-size:16px}
+  .empty-hint{left:36px}
+  .source-pane .editor-meta{font-size:11px;padding:9px}
+  #position{margin:0}
+}
+
+.source-tools #clear{min-width:76px}

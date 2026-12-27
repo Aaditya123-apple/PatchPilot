@@ -1,3 +1,4 @@
+let clearTimer;
 const $=id=>document.getElementById(id);
 if(new URL(location.href).searchParams.has('embed'))document.body.classList.add('embedded');
 let worker,ready=false,busy=false,loadingInput=false,last=null,pending=null,timer,loadTimer;
@@ -41,6 +42,7 @@ function download(name,content,type='text/plain'){
 }
 function invalidate(){document.dispatchEvent(new CustomEvent('patchpilot:inputchanged'));revision++;last=null;$('results').hidden=true;$('error').hidden=true;if(ready&&!busy)$('status').textContent='Input changed · analyse again';}
 function editorChanged(){
+  disarmClear();
   const count=$('code').value.split('\n').length,bytes=new TextEncoder().encode($('code').value).length;
   $('gutter').textContent=Array.from({length:count},(_,i)=>i+1).join('\n');$('lines').textContent=count+(count===1?' line':' lines');
   $('bytes').textContent=(bytes/1000).toFixed(1)+' / 200 KB';$('bytes').classList.toggle('over-limit',bytes>200000);$('gutter').scrollTop=$('code').scrollTop;invalidate();
@@ -108,7 +110,24 @@ $('example').onclick=async()=>{
   }catch{if(token===inputRequest)fail('The example could not load. Check your connection or paste code directly.');}
   finally{if(token===inputRequest)endInput();}
 };
-$('clear').onclick=()=>{cancelInput();$('code').value='';editorChanged();};
+
+function disarmClear() {
+  clearTimeout(clearTimer);
+  clearTimer = null;
+  $('clear').textContent = 'Clear';
+}
+$('clear').onblur = disarmClear;
+$('clear').onkeydown = event => {
+  if (event.key === 'Escape') disarmClear();
+};
+$('clear').onclick=()=>{
+  if ($('code').value && !clearTimer) {
+    $('clear').textContent = 'Clear all?';
+    clearTimer = setTimeout(disarmClear, 4000);
+    return;
+  }
+  disarmClear();
+  cancelInput();$('code').value='';editorChanged();$('code').focus();};
 $('code').oninput=()=>{cancelInput();editorChanged();};$('code').onscroll=()=>{$('gutter').scrollTop=$('code').scrollTop;};
 $('code').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('run').click();}};
 $('upload').onclick=()=>$('file').click();
@@ -199,4 +218,41 @@ async function validateAIProposal(code,language,name){
   addEventListener('resize', schedule);
   motion.addEventListener('change', schedule);
   draw();
+})();
+
+
+// Keep the native text selection, undo history and keyboard navigation.
+(() => {
+  const input = $('code');
+  const toggle = $('size-toggle');
+  const pane = input.closest('.source-pane');
+  toggle.onclick = () => {
+    const expanded = pane.classList.toggle('expanded');
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.textContent = expanded ? 'Collapse' : 'Expand';
+    $('gutter').scrollTop = input.scrollTop;
+  };
+
+  let pendingFrame = false;
+  function updatePosition() {
+    if (pendingFrame) return;
+    pendingFrame = true;
+    requestAnimationFrame(() => {
+      pendingFrame = false;
+      const offset = input.selectionDirection === 'backward' ? input.selectionStart : input.selectionEnd;
+      const prefix = input.value.slice(0, offset);
+      const line = prefix.split('\n').length;
+      const column = offset - prefix.lastIndexOf('\n');
+      $('position').textContent = 'Ln ' + line + ', Col ' + column;
+      input.style.setProperty('--row', (17 + (line - 1) * 23) + 'px');
+    });
+  }
+  for (const event of ['selectionchange', 'input', 'focus', 'keyup', 'click']) {
+    input.addEventListener(event, updatePosition);
+  }
+  new MutationObserver(() => {
+    const count = parseInt($('lines').textContent, 10);
+    pane.style.setProperty('--gutter-width', count >= 1000 ? '72px' : '');
+    updatePosition();
+  }).observe($('lines'), {childList:true});
 })();
