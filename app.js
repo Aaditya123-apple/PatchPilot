@@ -201,6 +201,13 @@ async function validateAIProposal(code,language,name){
   new ResizeObserver(schedule).observe(document.body);
   const tour = $('tour');
   const motion = matchMedia('(prefers-reduced-motion:no-preference) and (min-height:621px)');
+  const toggle = $('tour-toggle');
+  let reveal = false;
+  toggle.onclick = () => {
+    reveal = !reveal;
+    draw();
+  };
+  motion.addEventListener('change', () => { reveal = false; });
   const steps = ['Read the function', 'Missing parenthesis', 'Scan the return line',
     'Compare the edit', 'Syntax issue resolved'];
   let queued = false;
@@ -214,9 +221,13 @@ async function validateAIProposal(code,language,name){
     tour.style.setProperty('--progress', progress);
     tour.style.setProperty('--entry', motion.matches ? Math.min(1,Math.max(0,1-(top-100)/innerHeight)) : 1);
     tour.style.setProperty('--split', motion.matches ? Math.min(1,Math.max(0,(progress-.58)*4)) : 1);
-    const step = Math.min(4, Math.floor(progress * 5));
+    const step = motion.matches ? Math.min(4, Math.floor(progress * 5)) : (reveal ? 4 : 0);
+    toggle.hidden = motion.matches;
+    toggle.textContent = reveal ? 'Show original' : 'Show fix';
     if (Number(tour.dataset.step) !== step) {
       tour.dataset.step = String(step);
+      tour.querySelector('.line span').textContent = step >= 3 ? ')' : '';
+      tour.querySelector('.change').setAttribute('aria-hidden', String(step < 3));
       $('phase').textContent = '0' + (step + 1) + ' / 05 · ' + steps[step];
     }
     const lift = Math.max(0, Math.min(48, (top - 100) / 8));
